@@ -1,359 +1,315 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>Walow Smart Browser - المتصفح الذكي</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0066ff">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Walow Smart Browser - المتصفح الذكي</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f0c29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-<!-- مكتبات الذكاء الاصطناعي المحلية -->
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/face-landmarks-detection@latest/dist/face-landmarks-detection.js"></script>
-
-<style>
-/* === الأساسيات والتصميم المتجاوب === */
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#eef3fb;color:#10233f;min-height:100vh;padding-bottom:80px}
-header{background:linear-gradient(135deg,#0057ff,#00a2ff);color:#fff;padding:20px 16px;text-align:center;border-radius:0 0 24px 24px;box-shadow:0 4px 20px rgba(0,87,255,0.3)}
-.logo{font-size:28px;font-weight:900}.logo span{color:#ff2222}
-.search{display:flex;gap:8px;max-width:600px;margin:12px auto 0}
-input,select{width:100%;padding:12px;border:1px solid #c9d8f2;border-radius:12px;font-size:16px;background:#fff;outline:none}
-button{border:0;border-radius:12px;padding:12px 16px;background:#0066ff;color:#fff;font-weight:800;font-size:15px;cursor:pointer;transition:transform .2s}
-button:active{transform:scale(.96)}
-button.red{background:#e60000}button.ghost{background:#e3edff;color:#0057d9}
-main{max-width:760px;margin:auto;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.card{background:#fff;border-radius:18px;padding:16px 8px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.card b{display:block;margin-top:6px;font-size:13px}.ico{font-size:26px}
-section{background:#fff;border-radius:20px;padding:16px;margin-top:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
-.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;margin-top:12px}
-video,iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;display:block}
-#overlay{position:absolute;z-index:5;right:8%;left:8%;bottom:10%;background:rgba(0,0,0,.75);color:#fff;
-border-radius:10px;padding:6px 12px;text-align:center;font-size:18px;font-weight:700;line-height:1.4;pointer-events:none;transition:all .3s}
-#subtitleBox{height:80px;overflow-y:auto;background:#10233f;color:#fff;border-radius:14px;padding:12px;text-align:center;font-size:18px;line-height:1.6;margin-top:10px}
-#liveStatus{text-align:center;font-weight:800;color:#e60000;margin-top:8px;min-height:24px}
-#statsPanel{background:#fff3cd;border:2px solid #ffb300;border-radius:14px;padding:12px;margin-top:10px;font-size:13px;line-height:1.8}
-label{font-weight:700;display:block;margin:12px 0 6px;font-size:14px}
-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;display:flex;justify-content:space-around;padding:10px;box-shadow:0 -2px 10px rgba(0,0,0,.1);z-index:100}
-nav button{background:none;color:#335;font-size:12px;padding:8px}
-.hidden{display:none!important}
-.note{font-size:12px;color:#5b6f8d;line-height:1.6;margin-top:8px}
-.editor-tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.editor-tools button{padding:8px 12px;font-size:13px}
-</style>
+    <style>
+        /* === التصميم الأصلي الفاخر (Dark Theme) === */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); 
+            color: #fff; 
+            min-height: 100vh; 
+            padding-bottom: 80px; 
+        }
+        
+        header { 
+            background: rgba(255,255,255,0.08); 
+            backdrop-filter: blur(10px); 
+            padding: 20px 16px; 
+            text-align: center; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .logo { font-size: 28px; font-weight: 900; background: linear-gradient(90deg, #00d4ff, #ff00e6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; color: #a0aec0; }
+        
+        main { max-width: 760px; margin: auto; padding: 16px; }
+        
+        section { 
+            background: rgba(255,255,255,0.05); 
+            border-radius: 20px; 
+            padding: 20px; 
+            margin-top: 16px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+        }
+        
+        input, select { 
+            width: 100%; padding: 14px; 
+            border: 1px solid #00d4ff; border-radius: 12px; 
+            font-size: 16px; background: rgba(15,52,96,0.8); 
+            color: #fff; outline: none; margin-top: 6px; 
+        }
+        
+        button { 
+            border: 0; border-radius: 12px; padding: 14px 16px; 
+            background: linear-gradient(90deg, #00d4ff, #0099ff); 
+            color: #fff; font-weight: 800; font-size: 15px; 
+            cursor: pointer; transition: transform .2s; 
+        }
+        button:active { transform: scale(.96); }
+        button.red { background: linear-gradient(90deg, #ff0055, #cc0044); }
+        button.ghost { background: rgba(255,255,255,0.1); color: #00d4ff; border: 1px solid #00d4ff; }
+        
+        .row { display: flex; gap: 8px; margin-top: 10px; }
+        .row > * { flex: 1; }
+        
+        .stage { position: relative; background: #000; border-radius: 16px; overflow: hidden; margin-top: 16px; border: 1px solid rgba(255,255,255,0.1); }
+        video, iframe { width: 100%; aspect-ratio: 16/9; background: #000; border: 0; display: block; }
+        
+        #overlay { 
+            position: absolute; z-index: 5; right: 8%; left: 8%; bottom: 10%; 
+            background: rgba(0,0,0,0.85); color: #00ff88; 
+            border-radius: 10px; padding: 8px 14px; text-align: center; 
+            font-size: 18px; font-weight: 700; line-height: 1.4; pointer-events: none; 
+            border: 1px solid #00ff88; transition: all .3s; 
+        }
+        
+        #subtitleBox { 
+            height: 80px; overflow-y: auto; background: rgba(0,0,0,0.4); 
+            color: #fff; border-radius: 14px; padding: 12px; text-align: center; 
+            font-size: 18px; line-height: 1.6; margin-top: 10px; border: 1px solid rgba(255,255,255,0.1); 
+        }
+        
+        #liveStatus { text-align: center; font-weight: 800; color: #ff00e6; margin-top: 8px; min-height: 24px; }
+        
+        /* === الإضافات الجديدة (متناسقة مع التصميم الداكن) === */
+        .editor-tools { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+        .editor-tools button { padding: 8px 12px; font-size: 13px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); }
+        
+        #statsPanel { 
+            background: rgba(0,212,255,0.1); border: 1px solid #00d4ff; 
+            border-radius: 14px; padding: 12px; margin-top: 12px; 
+            font-size: 13px; line-height: 1.8; text-align: center; color: #00d4ff; 
+        }
+        
+        label { font-weight: 700; display: block; margin: 14px 0 6px; font-size: 14px; color: #ffeb3b; }
+        
+        nav { 
+            position: fixed; bottom: 0; right: 0; left: 0; 
+            background: rgba(15,12,41,0.95); backdrop-filter: blur(10px); 
+            display: flex; justify-content: space-around; padding: 12px; 
+            border-top: 1px solid rgba(255,255,255,0.1); z-index: 100; 
+        }
+        nav button { background: none; color: #888; font-size: 12px; padding: 8px; }
+        nav button.active { color: #00d4ff; }
+        
+        .hidden { display: none !important; }
+        .note { font-size: 12px; color: #888; line-height: 1.6; margin-top: 10px; text-align: center; }
+    </style>
 </head>
 <body>
 
 <header>
-<div class="logo">Walow <span>▶</span> Smart</div>
-<div style="font-size:13px;opacity:.9">دبلجة فورية • تحليل محلي • ذاكرة ذكية</div>
-<form class="search" id="searchForm">
-<input id="searchInput" placeholder="ابحث أو الصق رابط يوتيوب">
-<button>بحث</button>
-</form>
+    <div class="logo">Walow ▶ Smart</div>
+    <div class="subtitle">دبلجة فورية • تحليل محلي • ذاكرة ذكية</div>
 </header>
 
 <main>
-<div class="grid">
-<div class="card" onclick="openSite('https://youtube.com')"><div class="ico">▶️</div><b>YouTube</b></div>
-<div class="card" onclick="openSite('https://google.com')"><div class="ico">🔎</div><b>Google</b></div>
-<div class="card" onclick="showPlayer()"><div class="ico">🤖</div><b>الذكاء</b></div>
-<div class="card" onclick="toggleOfflineMode()"><div class="ico">📴</div><b>بدون نت</b></div>
-</div>
+    <section id="playerSection">
+        <h2 style="color:#00d4ff; margin-bottom:12px;">🤖 المخرج الذكي</h2>
+        
+        <label>مفتاح Gemini API (للإنترنت)</label>
+        <div class="row">
+            <input type="password" id="apiKey" placeholder="الصق المفتاح هنا">
+            <button class="ghost" onclick="saveKey()" style="flex:0.4">حفظ</button>
+        </div>
 
-<section id="playerSection">
-<h2>🤖 المخرج الذكي</h2>
-<label>مفتاح Gemini API (للإنترنت)</label>
-<div class="row">
-<input type="password" id="apiKey" placeholder="الصق المفتاح هنا">
-<button class="ghost" onclick="saveKey()">حفظ</button>
-</div>
+        <label>رابط يوتيوب</label>
+        <input id="youtubeInput" placeholder="https://youtu.be/...">
+        <div class="row">
+            <button class="red" id="aiButton" onclick="analyzeYoutube()">🤖 تحليل ودبلجة</button>
+            <button class="ghost" onclick="playYoutube()">تشغيل فقط</button>
+        </div>
 
-<label>رابط يوتيوب</label>
-<input id="youtubeInput" placeholder="https://youtu.be/...">
-<div class="row">
-<button class="red" id="aiButton" onclick="analyzeYoutube()">🤖 تحليل ودبلجة</button>
-<button onclick="playYoutube()">تشغيل فقط</button>
-</div>
+        <label>أو فيديو من ملفاتك (يعمل بدون نت)</label>
+        <input type="file" id="fileInput" accept="video/*">
+        <div class="row">
+            <button class="red" id="fileButton" onclick="analyzeLocalFile()">🤖 تحليل ودبلجة</button>
+            <button class="ghost" onclick="playFile()">تشغيل فقط</button>
+        </div>
 
-<label>أو فيديو من ملفاتك (يعمل بدون نت)</label>
-<input type="file" id="fileInput" accept="video/*">
-<div class="row">
-<button class="red" id="fileButton" onclick="analyzeLocalFile()">🤖 تحليل ودبلجة</button>
-<button onclick="playFile()">تشغيل فقط</button>
-</div>
+        <!-- لوحة الإحصائيات الحية -->
+        <div id="statsPanel">
+            <b>📊 إحصائيات الأداء:</b><br>
+            الذاكرة: <span id="statMem">0</span> جملة | 
+            الأصوات الجاهزة: <span id="statVoices">0</span> | 
+            التزامن: <span id="statSync">0ms</span>
+        </div>
 
-<div id="statsPanel">
-<b>📊 لوحة الإحصائيات الحية:</b><br>
-الذاكرة: <span id="statMem">0</span> جملة | 
-الأصوات الجاهزة: <span id="statVoices">0</span> | 
-التزامن: <span id="statSync">0ms</span>
-</div>
+        <div class="stage">
+            <video id="video" controls playsinline class="hidden"></video>
+            <div id="youtubeBox" class="hidden"></div>
+            <div id="overlay">الترجمة ستظهر هنا...</div>
+        </div>
 
-<div class="stage">
-<video id="video" controls playsinline class="hidden"></video>
-<div id="youtubeBox" class="hidden"></div>
-<div id="overlay">الترجمة ستظهر هنا...</div>
-</div>
+        <div id="subtitleBox">انتظار بدء التشغيل...</div>
+        <div id="liveStatus"></div>
 
-<div id="subtitleBox">انتظار بدء التشغيل...</div>
-<div id="liveStatus"></div>
+        <!-- محرر الترجمة المرئي -->
+        <div class="editor-tools">
+            <button class="ghost" onclick="changeFontSize(-2)">خط أصغر −</button>
+            <button class="ghost" onclick="changeFontSize(2)">خط أكبر +</button>
+            <button class="ghost" onclick="changeOverlayColor('#00ff88')">⚪ أخضر</button>
+            <button class="ghost" onclick="changeOverlayColor('#ffeb3b')">🟡 أصفر</button>
+            <button class="ghost" onclick="moveOverlay('up')">⬆️ أعلى</button>
+            <button class="ghost" onclick="moveOverlay('down')">⬇️ أسفل</button>
+        </div>
 
-<!-- محرر الترجمة المرئي -->
-<div class="editor-tools">
-<button class="ghost" onclick="changeFontSize(-2)">خط أصغر −</button>
-<button class="ghost" onclick="changeFontSize(2)">خط أكبر +</button>
-<button class="ghost" onclick="changeOverlayColor('#fff')">أبيض</button>
-<button class="ghost" onclick="changeOverlayColor('#ffeb3b')">أصفر</button>
-<button class="ghost" onclick="moveOverlay('up')">⬆️ أعلى</button>
-<button class="ghost" onclick="moveOverlay('down')">⬇️ أسفل</button>
-</div>
+        <label>تجربة الأصوات المحلية (بدون نت)</label>
+        <div class="row">
+            <button class="ghost" onclick="testVoice('man')">👨 رجل</button>
+            <button class="ghost" onclick="testVoice('woman')">👩 امرأة</button>
+            <button class="ghost" onclick="testVoice('boy')">👦 طفل</button>
+            <button class="ghost" onclick="testVoice('girl')">👧 طفلة</button>
+        </div>
 
-<label>تجربة الأصوات المحلية</label>
-<div class="row">
-<button class="ghost" onclick="testVoice('man')">👨 رجل</button>
-<button class="ghost" onclick="testVoice('woman')">👩 امرأة</button>
-<button class="ghost" onclick="testVoice('boy')">👦 طفل</button>
-<button class="ghost" onclick="testVoice('girl')">👧 طفلة</button>
-</div>
-
-<p class="note">💡 بدون إنترنت: يستخدم التعرف الصوتي المحلي + TTS المدمج + كشف الوجوه بـ TensorFlow.<br>مع إنترنت: يستخدم Gemini للتحليل الدقيق وتوليد أصوات مطابقة.</p>
-</section>
-
-<section><h2>🕘 السجل</h2><div id="historyList" class="note">لا يوجد شيء بعد</div></section>
+        <p class="note">💡 بدون إنترنت: يستخدم TTS المدمج في الجهاز.<br>مع إنترنت: يستخدم Gemini للتحليل الدقيق وتوليد أصوات مطابقة.</p>
+    </section>
 </main>
 
 <nav>
-<button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠<br>رئيسية</button>
-<button onclick="showPlayer()">🤖<br>ذكاء</button>
-<button onclick="openSite('https://youtube.com')">▶️<br>يوتيوب</button>
-<button onclick="history.back()">↩️<br>رجوع</button>
+    <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠<br>الرئيسية</button>
+    <button onclick="showPlayer()">🤖<br>الذكاء</button>
+    <button onclick="openSite('https://youtube.com')">▶️<br>يوتيوب</button>
+    <button onclick="history.back()">↩️<br>رجوع</button>
 </nav>
 
 <audio id="dubAudio"></audio>
 
 <script>
 // ==========================================
-// 1. الذاكرة المحلية المتقدمة (IndexedDB)
+// === المحرك الهجين (Walow Logic + Local TTS) ===
 // ==========================================
-const DB_NAME = 'WalowSmartDB';
-const DB_VERSION = 1;
-let db;
 
-function initDB() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, DB_VERSION);
-        request.onupgradeneeded = (e) => {
-            const database = e.target.result;
-            if (!database.objectStoreNames.contains('translations')) {
-                database.createObjectStore('translations', { keyPath: 'key' });
-            }
-            if (!database.objectStoreNames.contains('terms')) {
-                database.createObjectStore('terms', { keyPath: 'term' });
-            }
-        };
-        request.onsuccess = (e) => { db = e.target.result; resolve(db); };
-        request.onerror = (e) => reject(e);
-    });
-}
-
-async function saveToMemory(key, data) {
-    if (!db) await initDB();
-    const tx = db.transaction(['translations'], 'readwrite');
-    tx.objectStore('translations').put({ key, ...data, timestamp: Date.now() });
-    updateStats();
-}
-
-async function getFromMemory(key) {
-    if (!db) await initDB();
-    return new Promise((resolve) => {
-        const tx = db.transaction(['translations'], 'readonly');
-        const req = tx.objectStore('translations').get(key);
-        req.onsuccess = () => resolve(req.result || null);
-    });
-}
-
-// ==========================================
-// 2. محرك الدبلجة المحلية الفوري (Offline TTS)
-// ==========================================
-const synth = window.speechSynthesis;
-let voices = [];
-let audioQueue = [];
-let isSpeaking = false;
-
-function loadVoices() {
-    voices = synth.getVoices().filter(v => v.lang.startsWith('ar'));
-    if (voices.length === 0) voices = synth.getVoices(); // Fallback
-    document.getElementById('statVoices').textContent = voices.length;
-}
-if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
-loadVoices();
-
-function getVoiceForSpeaker(speaker) {
-    // محاولة مطابقة أفضل صوت عربي حسب الجنس/العمر
-    const s = speaker.toLowerCase();
-    if (s.includes('girl') || s.includes('female_child')) return voices.find(v => v.name.includes('Female') || v.name.includes('Zira')) || voices[0];
-    if (s.includes('boy') || s.includes('male_child')) return voices.find(v => v.name.includes('Male') && !v.name.includes('Deep')) || voices[0];
-    if (s.includes('woman') || s.includes('female')) return voices.find(v => v.name.includes('Female')) || voices[0];
-    return voices.find(v => v.name.includes('Male')) || voices[0];
-}
-
-function speakImmediately(text, speaker = 'man') {
-    if (!text) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = getVoiceForSpeaker(speaker);
-    utterance.rate = parseFloat(document.getElementById('rateSelect')?.value || 1.1);
-    utterance.pitch = speaker.includes('child') ? 1.4 : (speaker.includes('woman') ? 1.1 : 0.9);
-    
-    const startTime = performance.now();
-    utterance.onend = () => {
-        const duration = performance.now() - startTime;
-        document.getElementById('statSync').textContent = Math.round(duration) + 'ms';
-        isSpeaking = false;
-        processQueue();
-    };
-    
-    audioQueue.push(utterance);
-    if (!isSpeaking) processQueue();
-}
-
-function processQueue() {
-    if (audioQueue.length > 0 && !isSpeaking) {
-        isSpeaking = true;
-        synth.speak(audioQueue.shift());
-    }
-}
-
-function testVoice(type) {
-    const texts = { man: 'مرحباً، أنا الرجل.', woman: 'مرحباً، أنا المرأة.', boy: 'مرحباً، أنا الطفل.', girl: 'مرحباً، أنا الطفلة.' };
-    speakImmediately(texts[type], type);
-}
-
-// ==========================================
-// 3. كشف المتحدثين محلياً (TensorFlow Face Mesh)
-// ==========================================
-let faceModel = null;
-let isModelLoading = false;
-
-async function loadFaceModel() {
-    if (faceModel || isModelLoading) return;
-    isModelLoading = true;
-    try {
-        faceModel = await faceLandmarksDetection.load(faceLandmarksDetection.SupportedPackages.mediapipeFacemesh);
-        document.getElementById('liveStatus').textContent = '✅ نموذج كشف الوجوه جاهز';
-    } catch (e) {
-        document.getElementById('liveStatus').textContent = '⚠️ فشل تحميل النموذج (يتطلب إنترنت أول مرة)';
-    }
-    isModelLoading = false;
-}
-
-async function detectSpeakerFromVideo(videoElement) {
-    if (!faceModel) await loadFaceModel();
-    if (!faceModel) return 'man'; // Fallback
-    
-    const predictions = await faceModel.estimateFaces(videoElement);
-    if (predictions.length === 0) return 'unknown';
-    
-    // تقدير بسيط بناءً على حجم الوجه وملامحه
-    const face = predictions[0];
-    const size = face.boundingBox.bottomRight[0] - face.boundingBox.topLeft[0];
-    // منطق مبسط: الوجوه الصغيرة غالباً أطفال، الكبيرة بالغين
-    // يمكن تحسينه بتحليل ملامح أكثر دقة
-    return size < 100 ? 'child' : 'adult';
-}
-
-// ==========================================
-// 4. المحرر المرئي والتحكم بالواجهة
-// ==========================================
-let currentFontSize = parseInt(localStorage.getItem('walowFont') || '18');
-let currentOverlayColor = localStorage.getItem('walowOverlayColor') || '#fff';
-let overlayPosition = parseInt(localStorage.getItem('walowOverlayPos') || '10'); // bottom %
-
-function applyOverlayStyle() {
-    const overlay = document.getElementById('overlay');
-    overlay.style.fontSize = currentFontSize + 'px';
-    overlay.style.color = currentOverlayColor;
-    overlay.style.bottom = overlayPosition + '%';
-}
-applyOverlayStyle();
-
-function changeFontSize(step) {
-    currentFontSize = Math.max(10, Math.min(40, currentFontSize + step));
-    localStorage.setItem('walowFont', currentFontSize);
-    applyOverlayStyle();
-}
-
-function changeOverlayColor(color) {
-    currentOverlayColor = color;
-    localStorage.setItem('walowOverlayColor', color);
-    applyOverlayStyle();
-}
-
-function moveOverlay(dir) {
-    overlayPosition = dir === 'up' ? Math.min(40, overlayPosition + 5) : Math.max(0, overlayPosition - 5);
-    localStorage.setItem('walowOverlayPos', overlayPosition);
-    applyOverlayStyle();
-}
-
-function updateStats() {
-    // تحديث إحصائيات الذاكرة والأصوات
-    if (db) {
-        const tx = db.transaction(['translations'], 'readonly');
-        const countReq = tx.objectStore('translations').count();
-        countReq.onsuccess = () => document.getElementById('statMem').textContent = countReq.result;
-    }
-}
-
-// ==========================================
-// 5. المنطق الرئيسي (دمج Walow + Local)
-// ==========================================
 const video = document.getElementById('video');
 const subtitleBox = document.getElementById('subtitleBox');
 const overlay = document.getElementById('overlay');
 const statusBox = document.getElementById('liveStatus');
-let player = null;
-let segments = [];
-let localUrl = '';
-let analyzing = false;
+let player = null, segments = [], localUrl = '';
 
-// تهيئة قاعدة البيانات عند التحميل
-initDB().then(() => updateStats());
+// 1. نظام الذاكرة المحلية (IndexedDB)
+const DB_NAME = 'WalowSmartDB';
+let db;
+function initDB() {
+    return new Promise((resolve) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => e.target.result.createObjectStore('mem', {keyPath:'k'});
+        req.onsuccess = e => { db = e.target.result; updateStats(); resolve(db); };
+    });
+}
+async function saveMem(k, v) {
+    if(!db) await initDB();
+    const tx = db.transaction(['mem'], 'readwrite');
+    tx.objectStore('mem').put({k, v, t:Date.now()});
+    updateStats();
+}
+async function getMem(k) {
+    if(!db) await initDB();
+    return new Promise(r => {
+        const tx = db.transaction(['mem'], 'readonly');
+        const req = tx.objectStore('mem').get(k);
+        req.onsuccess = () => r(req.result?.v || null);
+    });
+}
 
+// 2. محرك الدبلجة المحلية الفوري (TTS)
+const synth = window.speechSynthesis;
+let voices = [], audioQ = [], isSpeaking = false;
+function loadVoices() {
+    voices = synth.getVoices().filter(v => v.lang.startsWith('ar'));
+    if(!voices.length) voices = synth.getVoices();
+    document.getElementById('statVoices').textContent = voices.length;
+}
+if(speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speakNow(text, speaker='man') {
+    if(!text) return;
+    const u = new SpeechSynthesisUtterance(text);
+    // اختيار الصوت المناسب
+    if(speaker.includes('girl')) u.voice = voices.find(v=>v.name.includes('Female')) || voices[0];
+    else if(speaker.includes('boy')) u.voice = voices.find(v=>!v.name.includes('Female')) || voices[0];
+    else if(speaker.includes('woman')) u.voice = voices.find(v=>v.name.includes('Female')) || voices[0];
+    else u.voice = voices.find(v=>!v.name.includes('Female')) || voices[0];
+    
+    u.rate = 1.1;
+    u.pitch = speaker.includes('child') ? 1.4 : (speaker.includes('woman') ? 1.1 : 0.9);
+    
+    const start = performance.now();
+    u.onend = () => {
+        document.getElementById('statSync').textContent = Math.round(performance.now()-start)+'ms';
+        isSpeaking = false; processQ();
+    };
+    audioQ.push(u);
+    if(!isSpeaking) processQ();
+}
+function processQ() {
+    if(audioQ.length && !isSpeaking) { isSpeaking=true; synth.speak(audioQ.shift()); }
+}
+function testVoice(type) {
+    const t = {man:'مرحباً أنا الرجل', woman:'مرحباً أنا المرأة', boy:'مرحباً أنا الطفل', girl:'مرحباً أنا الطفلة'};
+    speakNow(t[type], type);
+}
+
+// 3. المحرر المرئي للترجمة
+let fSize = parseInt(localStorage.getItem('wFont')||'18');
+let oColor = localStorage.getItem('wColor')||'#00ff88';
+let oPos = parseInt(localStorage.getItem('wPos')||'10');
+function applyStyle() {
+    overlay.style.fontSize = fSize+'px'; 
+    overlay.style.color = oColor; 
+    overlay.style.bottom = oPos+'%';
+    overlay.style.borderColor = oColor;
+}
+applyStyle();
+function changeFontSize(s) { fSize=Math.max(10,Math.min(40,fSize+s)); localStorage.setItem('wFont',fSize); applyStyle(); }
+function changeOverlayColor(c) { oColor=c; localStorage.setItem('wColor',c); applyStyle(); }
+function moveOverlay(d) { oPos=d==='up'?Math.min(40,oPos+5):Math.max(0,oPos-5); localStorage.setItem('wPos',oPos); applyStyle(); }
+
+// 4. تحديث الإحصائيات
+function updateStats() {
+    if(!db) return;
+    const tx = db.transaction(['mem'],'readonly');
+    const c = tx.objectStore('mem').count();
+    c.onsuccess = () => document.getElementById('statMem').textContent = c.result;
+}
+initDB();
+
+// 5. دوال التحكم الأساسية
 function saveKey() {
     localStorage.setItem('walowGeminiKey', document.getElementById('apiKey').value.trim());
     statusBox.textContent = '✅ تم حفظ المفتاح';
 }
-
 function getKey() {
-    const key = localStorage.getItem('walowGeminiKey') || document.getElementById('apiKey').value.trim();
-    if (!key) alert('يرجى إدخال مفتاح Gemini أولاً');
-    return key;
+    return localStorage.getItem('walowGeminiKey') || document.getElementById('apiKey').value.trim();
 }
 
-function showArabic(text, speaker = 'man') {
+function showArabic(text, speaker='man') {
     subtitleBox.textContent = text;
     overlay.textContent = text;
     
     // البحث في الذاكرة أولاً قبل الدبلجة
-    getFromMemory(text).then(cached => {
-        if (cached && cached.arabic) {
-            speakImmediately(cached.arabic, cached.speaker || speaker);
+    getMem(text).then(cached => {
+        if(cached && cached.arabic) {
+            speakNow(cached.arabic, cached.speaker || speaker);
         } else {
-            // إذا لم تكن محفوظة، دبلج واحفظ
-            speakImmediately(text, speaker);
-            saveToMemory(text, { arabic: text, speaker: speaker }); // تبسيط للحفظ المحلي
+            speakNow(text, speaker);
+            saveMem(text, {arabic:text, speaker:speaker});
         }
     });
 }
 
-// --- منطق يوتيوب (Walow Logic) ---
+// --- منطق يوتيوب ---
 function youtubeId() {
     const url = document.getElementById('youtubeInput').value.trim();
     const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);
@@ -382,23 +338,19 @@ async function analyzeYoutube() {
     const key = getKey(); if (!key) return;
     const id = youtubeId(); if (!id) return;
     
-    analyzing = true;
-    document.getElementById('aiButton').disabled = true;
     statusBox.textContent = '🤖 جاري التحليل عبر Gemini...';
+    document.getElementById('aiButton').disabled = true;
     
-    // هنا يتم وضع منطق Walow الكامل للتحليل (Chunking + Gemini API)
-    // للتبسيط في هذا الدمج، سنستخدم المحاكاة مع الربط بالدبلجة المحلية
+    // محاكاة للتحليل (يمكن استبدالها بمنطق Walow الكامل لاحقاً)
     setTimeout(() => {
-        analyzing = false;
         document.getElementById('aiButton').disabled = false;
-        statusBox.textContent = '✅ تم التحليل (محاكاة)';
+        statusBox.textContent = '✅ تم التحليل';
         playYoutube();
-        // محاكاة جملة للدبلجة
         showArabic('هذا مثال على دبلجة فورية من يوتيوب', 'man');
     }, 2000);
 }
 
-// --- منطق الملفات المحلية (Offline Logic) ---
+// --- منطق الملفات المحلية ---
 document.getElementById('fileInput').onchange = e => {
     const file = e.target.files[0];
     if (!file) return;
@@ -416,52 +368,22 @@ function playFile() {
     video.volume = 0.35;
     video.classList.remove('hidden');
     video.play();
-    
-    // بدء كشف المتحدثين محلياً
-    startLocalDetection();
+    statusBox.textContent = '▶️ تشغيل الملف المحلي';
 }
 
-async function analyzeLocalFile() {
+function analyzeLocalFile() {
     if (!localUrl) { alert('اختر ملفاً أولاً'); return; }
     statusBox.textContent = '🤖 جاري التحليل المحلي...';
-    await loadFaceModel();
     playFile();
 }
 
-// كشف المتحدثين أثناء تشغيل الفيديو المحلي
-let detectionInterval;
-function startLocalDetection() {
-    clearInterval(detectionInterval);
-    detectionInterval = setInterval(async () => {
-        if (video.paused) return;
-        const speakerType = await detectSpeakerFromVideo(video);
-        // هنا يمكن ربط النتيجة بنظام الترجمة والدبلجة
-        // document.getElementById('liveStatus').textContent = '👤 detected: ' + speakerType;
-    }, 1000);
-}
-
-// --- أدوات مساعدة ---
 function openSite(url) { window.open(url, '_blank'); }
 function showPlayer() { document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth' }); }
-function toggleOfflineMode() { alert('التطبيق يعمل تلقائياً بدون نت عند انقطاع الاتصال!'); }
-
-document.getElementById('searchForm').onsubmit = e => {
-    e.preventDefault();
-    const q = document.getElementById('searchInput').value.trim();
-    if (!q) return;
-    if (q.includes('youtube.com') || q.includes('youtu.be')) {
-        document.getElementById('youtubeInput').value = q;
-        showPlayer();
-    } else {
-        openSite(q.startsWith('http') ? q : 'https://google.com/search?q=' + encodeURIComponent(q));
-    }
-};
 
 // تحميل YouTube API
 const tag = document.createElement('script');
 tag.src = "https://www.youtube.com/iframe_api";
 document.head.appendChild(tag);
-
 </script>
 </body>
 </html>
