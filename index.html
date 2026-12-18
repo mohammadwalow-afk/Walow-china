@@ -2,12 +2,114 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎬 Smart Video Browser - متصفح الفيديو الذكي</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#00d4ff">
+    <meta name="description" content="متصفح فيديو ذكي بالترجمة الفورية والدبلجة - يعمل بدون إنترنت">
+    
+    <!-- Apple PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="متصفح الفيديو الذكي">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- الأيقونات بأحجام مختلفة -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="72x72" href="icons/icon-72x72.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96x96.png">
+    <link rel="icon" type="image/png" sizes="128x128" href="icons/icon-128x128.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="icons/icon-144x144.png">
+    <link rel="icon" type="image/png" sizes="152x152" href="icons/icon-152x152.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="384x384" href="icons/icon-384x384.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+    
+    <title>🎬 متصفح الفيديو الذكي</title>
     <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* زر التثبيت */
+        .install-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            background: linear-gradient(90deg, #00ff88, #00cc6a);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 25px rgba(0,255,136,0.5);
+            z-index: 9999;
+            animation: bounceInstall 2s infinite;
+        }
+        
+        @keyframes bounceInstall {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .install-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0,255,136,0.7);
+        }
+        
+        /* شريط التثبيت العلوي للموبايل */
+        .install-banner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, #00d4ff, #0099ff);
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+            z-index: 10000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .install-banner.show {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .install-banner button {
+            padding: 8px 20px;
+            background: #fff;
+            color: #0099ff;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .install-banner .close-banner {
+            background: transparent;
+            color: #fff;
+            font-size: 1.5rem;
+            padding: 0 10px;
+        }
+    </style>
 </head>
 <body>
+    <!-- شريط التثبيت للموبايل -->
+    <div id="installBanner" class="install-banner">
+        <span>📱 ثبّت التطبيق على شاشتك الرئيسية!</span>
+        <div>
+            <button onclick="installApp()">تثبيت</button>
+            <button class="close-banner" onclick="closeBanner()">×</button>
+        </div>
+    </div>
+
     <div class="container">
         <!-- الهيدر -->
         <header class="header">
@@ -40,9 +142,9 @@
         <!-- قسم الإدخال -->
         <section class="input-section">
             <div class="input-tabs">
-                <button class="tab-btn active" onclick="switchInputTab('url')">🔗 رابط</button>
-                <button class="tab-btn" onclick="switchInputTab('file')">📁 ملف محلي</button>
-                <button class="tab-btn" onclick="switchInputTab('camera')">📷 كاميرا</button>
+                <button class="tab-btn active" onclick="switchInputTab('url', this)">🔗 رابط</button>
+                <button class="tab-btn" onclick="switchInputTab('file', this)">📁 ملف محلي</button>
+                <button class="tab-btn" onclick="switchInputTab('camera', this)">📷 كاميرا</button>
             </div>
 
             <div class="input-content active" id="urlInput">
@@ -62,10 +164,10 @@
             </div>
         </section>
 
-        <!-- مشغل الفيديو مع Canvas للترجمة -->
+        <!-- مشغل الفيديو -->
         <section class="player-section">
             <div class="video-container">
-                <video id="videoPlayer" crossorigin="anonymous"></video>
+                <video id="videoPlayer" controls crossorigin="anonymous"></video>
                 <canvas id="subtitleCanvas"></canvas>
                 <div class="video-controls-overlay">
                     <div class="current-speaker" id="currentSpeaker">
@@ -95,7 +197,7 @@
             </div>
         </section>
 
-        <!-- لوحة الإعدادات المتقدمة -->
+        <!-- لوحة الإعدادات -->
         <section class="settings-panel">
             <h3>⚙️ الإعدادات المتقدمة</h3>
             
@@ -122,7 +224,7 @@
                     </div>
                     <div class="setting-item">
                         <label>لغة الهدف:</label>
-                        <select id="targetLang" disabled>
+                        <select id="targetLang">
                             <option value="ar-SA">العربية (السعودية)</option>
                             <option value="ar-EG">العربية (مصر)</option>
                             <option value="ar-MA">العربية (المغرب)</option>
@@ -216,7 +318,7 @@
             <div id="subtitleList" class="subtitle-list"></div>
         </section>
 
-        <!-- سجل النشاط المباشر -->
+        <!-- سجل النشاط -->
         <section class="activity-log">
             <h3>📊 سجل النشاط المباشر</h3>
             <div id="activityLog" class="log-container"></div>
@@ -260,5 +362,195 @@
     <script src="video-processor.js"></script>
     <script src="subtitle-renderer.js"></script>
     <script src="script.js"></script>
+    
+    <!-- PWA Scripts -->
+    <script>
+        // ============ تسجيل Service Worker ============
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then((reg) => {
+                        console.log('✅ Service Worker مسجل بنجاح');
+                        logActivity('✅ تم تفعيل العمل بدون إنترنت', 'success');
+                    })
+                    .catch((err) => {
+                        console.log('❌ خطأ في تسجيل Service Worker:', err);
+                        logActivity('⚠️ Service Worker لم يُسجل', 'warning');
+                    });
+            });
+        }
+
+        // ============ زر التثبيت ============
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallOptions();
+        });
+
+        function showInstallOptions() {
+            // إظهار الشريط العلوي للموبايل
+            if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+                installBanner.classList.add('show');
+            }
+            
+            // إنشاء زر التثبيت العائم للكمبيوتر
+            const installBtn = document.createElement('button');
+            installBtn.textContent = '📥 تثبيت التطبيق على جهازك';
+            installBtn.className = 'install-btn';
+            installBtn.id = 'installBtn';
+            installBtn.onclick = installApp;
+            document.body.appendChild(installBtn);
+            
+            logActivity('📥 التطبيق جاهز للتثبيت!', 'success');
+        }
+
+        async function installApp() {
+            if (!deferredPrompt) {
+                // في حالة iOS أو المتصفحات التي لا تدعم التثبيت التلقائي
+                showManualInstallInstructions();
+                return;
+            }
+            
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                logActivity('✅ تم تثبيت التطبيق بنجاح!', 'success');
+                const btn = document.getElementById('installBtn');
+                if (btn) btn.remove();
+                installBanner.classList.remove('show');
+            } else {
+                logActivity('❌ تم إلغاء التثبيت', 'warning');
+            }
+            
+            deferredPrompt = null;
+        }
+
+        function closeBanner() {
+            installBanner.classList.remove('show');
+        }
+
+        function showManualInstallInstructions() {
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const isAndroid = /Android/i.test(navigator.userAgent);
+            
+            let instructions = '';
+            
+            if (isIOS) {
+                instructions = `
+                    <h3>📱 تثبيت التطبيق على iPhone/iPad</h3>
+                    <ol style="text-align: right; line-height: 2;">
+                        <li>اضغط على زر المشاركة ⬆️ في أسفل المتصفح</li>
+                        <li>اختر "إضافة إلى الشاشة الرئيسية"</li>
+                        <li>اضغط "إضافة" في الزاوية العلوية</li>
+                        <li>ستجد أيقونة التطبيق على شاشتك الرئيسية!</li>
+                    </ol>
+                `;
+            } else if (isAndroid) {
+                instructions = `
+                    <h3>📱 تثبيت التطبيق على Android</h3>
+                    <ol style="text-align: right; line-height: 2;">
+                        <li>اضغط على القائمة ⋮ في أعلى المتصفح</li>
+                        <li>اختر "إضافة إلى الشاشة الرئيسية"</li>
+                        <li>اضغط "إضافة"</li>
+                        <li>ستجد أيقونة التطبيق على شاشتك الرئيسية!</li>
+                    </ol>
+                `;
+            } else {
+                instructions = `
+                    <h3>💻 تثبيت التطبيق على الكمبيوتر</h3>
+                    <ol style="text-align: right; line-height: 2;">
+                        <li>في Chrome/Edge: اضغط على أيقونة التثبيت ⬇️ في شريط العنوان</li>
+                        <li>أو: اضغط على القائمة ⋮ → "تثبيت التطبيق"</li>
+                        <li>سيظهر التطبيق على سطح المكتب!</li>
+                    </ol>
+                `;
+            }
+            
+            showModal(instructions);
+        }
+
+        // ============ التحقق من حالة التثبيت ===========
+                    window.addEventListener('appinstalled', () => {
+            logActivity('🎉 تم تثبيت التطبيق بنجاح!', 'success');
+            const btn = document.getElementById('installBtn');
+            if (btn) btn.remove();
+            installBanner.classList.remove('show');
+        });
+
+        // ============ التحقق من اتصال الإنترنت ============
+        window.addEventListener('online', () => {
+            logActivity('🌐 عاد الاتصال بالإنترنت', 'success');
+        });
+
+        window.addEventListener('offline', () => {
+            logActivity('📡 وضع عدم الاتصال - التطبيق يعمل محلياً', 'warning');
+        });
+
+        // ============ دالة النوافذ المنبثقة ============
+        function showModal(content) {
+            document.getElementById('modalBody').innerHTML = content;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // ============ عرض تعليمات التثبيت اليدوي ============
+        function showManualInstallInstructions() {
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const isAndroid = /Android/i.test(navigator.userAgent);
+            
+            let instructions = '';
+            
+            if (isIOS) {
+                instructions = `
+                    <h3>📱 تثبيت التطبيق على iPhone/iPad</h3>
+                    <ol style="text-align: right; line-height: 2;">
+                        <li>اضغط على زر المشاركة ⬆️ في أسفل المتصفح</li>
+                        <li>اختر "إضافة إلى الشاشة الرئيسية"</li>
+                        <li>اضغط "إضافة" في الزاوية العلوية</li>
+                        <li>ستجد أيقونة التطبيق على شاشتك الرئيسية!</li>
+                    </ol>
+                `;
+            } else if (isAndroid) {
+                instructions = `
+                    <h3>📱 تثبيت التطبيق على Android</h3>
+                    <ol style="text-align: right; line-height: 2;">
+                        <li>اضغط على القائمة ⋮ في أعلى المتصفح</li>
+                        <li>اختر "إضافة إلى الشاشة الرئيسية"</li>
+                        <li>اضغط "إضافة"</li>
+                        <li>ستجد أيقونة التطبيق على شاشتك الرئيسية!</li>
+                    </ol>
+                `;
+            } else {
+                instructions = `
+                    <h3>💻 تثبيت التطبيق على الكمبيوتر</h3>
+                    <ol style="text-align: right; line-height: 2;">
+                        <li>في Chrome/Edge: اضغط على أيقونة التثبيت ⬇️ في شريط العنوان</li>
+                        <li>أو: اضغط على القائمة ⋮ → "تثبيت التطبيق"</li>
+                        <li>سيظهر التطبيق على سطح المكتب!</li>
+                    </ol>
+                `;
+            }
+            
+            showModal(instructions);
+        }
+
+        // ============ رسالة ترحيب عند التحميل ============
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (typeof logActivity === 'function') {
+                    logActivity('🎬 متصفح الفيديو الذكي جاهز!', 'success');
+                    logActivity('📱 التطبيق قابل للتثبيت على شاشتك', 'info');
+                    logActivity('🌐 يعمل بدون إنترنت بعد التحميل الأول', 'info');
+                }
+            }, 1000);
+        });
+    </script>
 </body>
 </html>
