@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Smart Video Browser - متصفح الفيديو الذكي</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- الهيدر -->
+        <header class="header">
+            <div class="logo-section">
+                <img src="favicon.svg" alt="Logo" class="app-logo">
+                <div>
+                    <h1>متصفح الفيديو الذكي</h1>
+                    <p class="subtitle">معالجة محلية 100% • بدون إنترنت</p>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-icon">🧠</span>
+                    <span class="stat-label">الذاكرة:</span>
+                    <span id="memoryCount" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">⚡</span>
+                    <span class="stat-label">السرعة:</span>
+                    <span id="processingSpeed" class="stat-value">0x</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🎯</span>
+                    <span class="stat-label">الدقة:</span>
+                    <span id="accuracy" class="stat-value">0%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- قسم الإدخال -->
+        <section class="input-section">
+            <div class="input-tabs">
+                <button class="tab-btn active" onclick="switchInputTab('url')">🔗 رابط</button>
+                <button class="tab-btn" onclick="switchInputTab('file')">📁 ملف محلي</button>
+                <button class="tab-btn" onclick="switchInputTab('camera')">📷 كاميرا</button>
+            </div>
+
+            <div class="input-content active" id="urlInput">
+                <input type="text" id="videoUrl" placeholder="أدخل رابط الفيديو (MP4, WebM, M3U8)">
+                <button onclick="loadFromUrl()" class="btn-primary">📥 تحميل</button>
+            </div>
+
+            <div class="input-content" id="fileInput">
+                <input type="file" id="videoFile" accept="video/*" hidden>
+                <label for="videoFile" class="upload-btn">📂 اختر فيديو من الجهاز</label>
+                <p class="hint">يدعم: MP4, WebM, MOV, AVI</p>
+            </div>
+
+            <div class="input-content" id="cameraInput">
+                <button onclick="startCamera()" class="btn-primary">📹 تشغيل الكاميرا</button>
+                <button onclick="stopCamera()" class="btn-danger">⏹️ إيقاف</button>
+            </div>
+        </section>
+
+        <!-- مشغل الفيديو مع Canvas للترجمة -->
+        <section class="player-section">
+            <div class="video-container">
+                <video id="videoPlayer" crossorigin="anonymous"></video>
+                <canvas id="subtitleCanvas"></canvas>
+                <div class="video-controls-overlay">
+                    <div class="current-speaker" id="currentSpeaker">
+                        <span class="speaker-icon">👤</span>
+                        <span class="speaker-info">لم يتم الكشف عن متحدث</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم الرئيسية -->
+            <div class="main-controls">
+                <button onclick="startProcessing()" class="btn-success btn-large" id="startBtn">
+                    🚀 بدء المعالجة الذكية
+                </button>
+                <button onclick="pauseProcessing()" class="btn-warning" id="pauseBtn" disabled>
+                    ⏸️ إيقاف مؤقت
+                </button>
+                <button onclick="resumeProcessing()" class="btn-info" id="resumeBtn" disabled>
+                    ▶️ متابعة
+                </button>
+                <button onclick="stopProcessing()" class="btn-danger" id="stopBtn" disabled>
+                    ⏹️ إيقاف كامل
+                </button>
+                <button onclick="exportVideo()" class="btn-primary" id="exportBtn" disabled>
+                    💾 تصدير الفيديو النهائي
+                </button>
+            </div>
+        </section>
+
+        <!-- لوحة الإعدادات المتقدمة -->
+        <section class="settings-panel">
+            <h3>⚙️ الإعدادات المتقدمة</h3>
+            
+            <div class="settings-grid">
+                <!-- إعدادات اللغة -->
+                <div class="setting-group">
+                    <h4>🌐 إعدادات اللغة</h4>
+                    <div class="setting-item">
+                        <label>لغة المصدر:</label>
+                        <select id="sourceLang">
+                            <option value="auto">🔍 كشف تلقائي</option>
+                            <option value="en-US">English (US)</option>
+                            <option value="en-GB">English (UK)</option>
+                            <option value="es-ES">Español</option>
+                            <option value="fr-FR">Français</option>
+                            <option value="de-DE">Deutsch</option>
+                            <option value="it-IT">Italiano</option>
+                            <option value="pt-BR">Português</option>
+                            <option value="ru-RU">Русский</option>
+                            <option value="zh-CN">中文</option>
+                            <option value="ja-JP">日本語</option>
+                            <option value="ko-KR">한국어</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>لغة الهدف:</label>
+                        <select id="targetLang" disabled>
+                            <option value="ar-SA">العربية (السعودية)</option>
+                            <option value="ar-EG">العربية (مصر)</option>
+                            <option value="ar-MA">العربية (المغرب)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- إعدادات الدبلجة -->
+                <div class="setting-group">
+                    <h4>🎙️ إعدادات الدبلجة</h4>
+                    <div class="setting-item">
+                        <label>وضع الدبلجة:</label>
+                        <select id="dubbingMode">
+                            <option value="realtime">⚡ فوري (Real-time)</option>
+                            <option value="batch">📦 معالجة كاملة</option>
+                            <option value="subtitle-only">📝 ترجمة فقط</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>صوت الرجل:</label>
+                        <select id="maleVoice"></select>
+                    </div>
+                    <div class="setting-item">
+                        <label>صوت المرأة:</label>
+                        <select id="femaleVoice"></select>
+                    </div>
+                    <div class="setting-item">
+                        <label>صوت الطفل:</label>
+                        <select id="childVoice"></select>
+                    </div>
+                </div>
+
+                <!-- إعدادات الذاكرة -->
+                <div class="setting-group">
+                    <h4>🧠 إعدادات الذاكرة</h4>
+                    <div class="setting-item">
+                        <label>وضع الحفظ:</label>
+                        <select id="memoryMode">
+                            <option value="always">✅ دائماً</option>
+                            <option value="smart">🧠 ذكي (فقط المتكررة)</option>
+                            <option value="never">❌ لا تحفظ</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>حد الذاكرة:</label>
+                        <input type="number" id="memoryLimit" value="10000" min="100">
+                        <span>جملة</span>
+                    </div>
+                    <button onclick="exportMemory()" class="btn-secondary">💾 تصدير الذاكرة</button>
+                    <button onclick="importMemory()" class="btn-secondary">📥 استيراد الذاكرة</button>
+                </div>
+
+                <!-- إعدادات التصدير -->
+                <div class="setting-group">
+                    <h4>💾 إعدادات التصدير</h4>
+                    <div class="setting-item">
+                        <label>صيغة الفيديو:</label>
+                        <select id="exportFormat">
+                            <option value="webm">WebM (أفضل جودة)</option>
+                            <option value="mp4">MP4 (توافق أوسع)</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>جودة الفيديو:</label>
+                        <select id="exportQuality">
+                            <option value="high">عالية (8 Mbps)</option>
+                            <option value="medium">متوسطة (4 Mbps)</option>
+                            <option value="low">منخفضة (2 Mbps)</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>تضمين الترجمة:</label>
+                        <select id="subtitleMode">
+                            <option value="burned">🔥 محروقة في الفيديو</option>
+                            <option value="sidecar">📄 ملف SRT منفصل</option>
+                            <option value="both">✅ كلاهما</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- محرر الترجمة -->
+        <section class="subtitle-editor">
+            <h3>✏️ محرر الترجمة</h3>
+            <div class="editor-toolbar">
+                <button onclick="importSRT()" class="btn-secondary">📥 استيراد SRT</button>
+                <button onclick="exportSRT()" class="btn-secondary">💾 تصدير SRT</button>
+                <button onclick="clearSubtitles()" class="btn-danger">🗑️ مسح الكل</button>
+            </div>
+            <div id="subtitleList" class="subtitle-list"></div>
+        </section>
+
+        <!-- سجل النشاط المباشر -->
+        <section class="activity-log">
+            <h3>📊 سجل النشاط المباشر</h3>
+            <div id="activityLog" class="log-container"></div>
+        </section>
+
+        <!-- ذاكرة الترجمة -->
+        <section class="memory-section">
+            <h3>
+                🧠 ذاكرة الترجمة 
+                <button onclick="clearMemory()" class="btn-small btn-danger">🗑️ مسح</button>
+            </h3>
+            <div class="memory-stats">
+                <div class="stat-box">
+                    <span class="stat-number" id="totalPhrases">0</span>
+                    <span class="stat-label">إجمالي الجمل</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="cacheHits">0</span>
+                    <span class="stat-label">استخدامات الذاكرة</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="savedTime">0</span>
+                    <span class="stat-label">ثواني موفرة</span>
+                </div>
+            </div>
+            <div id="memoryList" class="memory-list"></div>
+        </section>
+    </div>
+
+    <!-- النوافذ المنبثقة -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ملفات JavaScript -->
+    <script src="memory.js"></script>
+    <script src="audio-processor.js"></script>
+    <script src="video-processor.js"></script>
+    <script src="subtitle-renderer.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
